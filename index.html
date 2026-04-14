@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title id="page-title">BookIt — Appointment Booking</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface2: #F0EDE7;
+      --border: #E2DDD6;
+      --text: #1A1714;
+      --muted: #7A7269;
+      --accent: #2C5F4E;
+      --accent-light: #EAF3EF;
+      --accent-hover: #234D3F;
+      --danger: #C0392B;
+      --danger-light: #FDECEA;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .logo span { color: var(--text); }
+
+    .header-tag {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Nav menu ─── */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s, color 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-link:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .nav-link svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-link.nav-cancel {
+      color: var(--danger);
+      border: 1.5px solid transparent;
+    }
+
+    .nav-link.nav-cancel:hover {
+      background: var(--danger-light);
+      border-color: #F5C6C2;
+      color: var(--danger);
+    }
+
+    /* Hamburger for mobile */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: var(--text);
+      border-radius: 2px;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none;
+      position: absolute;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1.5rem 0.75rem;
+      flex-direction: column;
+      gap: 0.25rem;
+      z-index: 99;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .mobile-menu.show { display: flex; }
+
+    .mobile-menu .nav-link {
+      font-size: 0.875rem;
+      padding: 0.65rem 0.85rem;
+    }
+
+    @media (max-width: 540px) {
+      .header-nav { display: none; }
+      .hamburger  { display: flex; }
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      background: var(--accent);
+      color: white;
+      padding: 4rem 2rem 3rem;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      opacity: 0.8;
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* ─── Layout ─── */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 700px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .card-header-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-header-icon svg { width: 16px; height: 16px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-body { padding: 1.5rem; }
+
+    /* ─── Service selection ─── */
+    .service-grid {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .service-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .service-option:hover { border-color: var(--accent); background: var(--accent-light); }
+
+    .service-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .service-option.selected::after {
+      content: '';
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+      background-size: 11px;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .service-icon {
+      font-size: 1.25rem;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .service-info { flex: 1; }
+
+    .service-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .service-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* ─── Calendar ─── */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .cal-month {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .cal-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+
+    .cal-btn:hover { background: var(--surface2); }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 4px 0;
+      text-transform: uppercase;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      border: 1px solid transparent;
+    }
+
+    .cal-day:hover:not(.disabled):not(.empty) { background: var(--accent-light); color: var(--accent); }
+    .cal-day.today { font-weight: 600; border-color: var(--accent); color: var(--accent); }
+    .cal-day.selected { background: var(--accent); color: white; }
+    .cal-day.selected:hover { background: var(--accent-hover); }
+    .cal-day.disabled { color: var(--border); cursor: default; }
+    .cal-day.empty { cursor: default; }
+
+    /* ─── Time slots ─── */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .slot {
+      padding: 0.5rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+
+    .slot:hover:not(.taken) { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+    .slot.selected { border-color: var(--accent); background: var(--accent); color: white; }
+    .slot.taken { color: var(--border); cursor: default; text-decoration: line-through; }
+
+    .slot-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* ─── Form ─── */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .form-group:last-child { margin-bottom: 0; }
+
+    label {
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    /* ─── Summary ─── */
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .summary-item:last-child { border-bottom: none; }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 0.775rem;
+      min-width: 80px;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+
+    .summary-value { font-weight: 500; color: var(--text); line-height: 1.4; }
+
+    .summary-empty {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 2rem 0;
+      font-style: italic;
+    }
+
+    /* ─── Submit ─── */
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-submit:hover { background: var(--accent-hover); }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+    /* ─── Overlay / Modal ─── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .overlay.show { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      animation: pop 0.2s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .modal-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+
+    .modal-icon svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    .modal h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .modal-ref {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      display: inline-block;
+      margin-bottom: 1.25rem;
+    }
+
+    /* ─── Cancel link block inside modal ─── */
+    .cancel-notice {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.25rem;
+      text-align: left;
+    }
+
+    .cancel-notice p {
+      font-size: 0.775rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      line-height: 1.5;
+    }
+
+    .cancel-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      word-break: break-all;
+      text-decoration: none;
+      border-bottom: 1px dashed var(--accent);
+    }
+
+    .cancel-link:hover { opacity: 0.75; }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .copy-btn:hover { background: var(--border); color: var(--text); }
+    .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
+
+    .btn-close-modal {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 2rem;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .btn-close-modal:hover { background: var(--accent-hover); }
+
+    /* ─── Steps breadcrumb ─── */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.775rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .step-item.done { color: var(--accent); }
+    .step-item.active { color: var(--text); }
+
+    .step-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-item.done .step-dot { background: var(--accent); border-color: var(--accent); color: white; }
+    .step-item.active .step-dot { border-color: var(--text); color: var(--text); }
+    .step-sep { color: var(--border); font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo" id="logo">Book<span>It</span></div>
+
+  <!-- Desktop nav -->
+  <nav class="header-nav">
+    <a class="nav-link nav-cancel" href="cancel-appointment.html">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="14" x2="14" y2="18"/><line x1="14" y1="14" x2="10" y2="18"/></svg>
+      Cancel / Manage Booking
+    </a>
+  </nav>
+
+  <!-- Mobile hamburger -->
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<!-- Mobile dropdown menu -->
+<div class="mobile-menu" id="mobile-menu">
+  <a class="nav-link nav-cancel" href="cancel-appointment.html">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="14" x2="14" y2="18"/><line x1="14" y1="14" x2="10" y2="18"/></svg>
+    Cancel / Manage Booking
+  </a>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow" id="hero-eyebrow">Simple &amp; Hassle-Free</div>
+  <h1 id="hero-title">Book Your Appointment</h1>
+  <p id="hero-subtitle">Choose a service, pick a date and time, and confirm. We'll see you soon.</p>
+</div>
+
+<div class="main">
+
+  <!-- LEFT COLUMN -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+    <!-- Step 1: Service -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+        </div>
+        <div class="card-title">1 — Select a service</div>
+      </div>
+      <div class="card-body">
+        <div class="service-grid" id="service-grid"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Date & Time -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="card-title">2 — Pick a date &amp; time</div>
+      </div>
+      <div class="card-body">
+        <div class="cal-nav">
+          <button class="cal-btn" id="prev-month" aria-label="Previous month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="cal-month" id="cal-month-label"></div>
+          <button class="cal-btn" id="next-month" aria-label="Next month">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div id="time-section" style="display:none; margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem;">
+          <div id="slot-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Your Info -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="card-title">3 — Your details</div>
+      </div>
+      <div class="card-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fname">First name</label>
+            <input type="text" id="fname" placeholder="Juan"/>
+          </div>
+          <div class="form-group">
+            <label for="lname">Last name</label>
+            <input type="text" id="lname" placeholder="dela Cruz"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="juan@email.com"/>
+          </div>
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" placeholder="+63 9xx xxx xxxx"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" placeholder="Anything we should know before your appointment?"></textarea>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 80px;">
+
+    <!-- Summary card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-header-icon">
+          <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        </div>
+        <div class="card-title">Booking summary</div>
+      </div>
+      <div class="card-body" id="summary-body">
+        <div class="summary-empty">Fill in the details to the left to review your booking.</div>
+      </div>
+      <div style="padding: 0 1.5rem 1.5rem;">
+        <button class="btn-submit" id="submit-btn" disabled>Confirm Appointment</button>
+      </div>
+    </div>
+
+    <!-- Info box -->
+    <div style="background: var(--accent-light); border: 1px solid #C5DDD7; border-radius: var(--radius); padding: 1rem 1.25rem;">
+      <div style="font-size: 0.775rem; font-weight: 600; color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 0.5rem;">Good to know</div>
+      <ul id="info-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;"></ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="overlay" id="confirm-overlay">
+  <div class="modal">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>You're booked!</h2>
+    <p>Your appointment is confirmed. Save your reference number and cancellation link below.</p>
+    <div class="modal-ref" id="modal-ref">BK-000000</div>
+
+    <!-- Cancel / Rebook link block -->
+    <div class="cancel-notice">
+      <p>Need to cancel or rebook? Use your personal link (valid up to 24 hours before your appointment):</p>
+      <a class="cancel-link" id="modal-cancel-link" href="#" target="_blank"></a>
+      <br/>
+      <button class="copy-btn" id="copy-cancel-link">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        Copy link
+      </button>
+    </div>
+
+    <button class="btn-close-modal" id="close-modal">Done</button>
+  </div>
+</div>
+
+<script>
+  // ─── Mobile menu toggle ───
+  document.getElementById('hamburger').addEventListener('click', function() {
+    this.classList.toggle('open');
+    document.getElementById('mobile-menu').classList.toggle('show');
+  });
+
+  // ─── CONFIG — Edit this block to customize for your business ───────────────
+  const CONFIG = {
+
+    // ── Branding ────────────────────────────────────────────────────────────
+    businessName: 'EasyBook',
+    heroEyebrow:  'Simple & Hassle-Free',
+    heroTitle:    'Book Your Appointment',
+    heroSubtext:  'Choose a service, pick a date and time, and confirm. We\'ll see you soon.',
+
+    // ── Info box bullets (right sidebar) ────────────────────────────────────
+    infoPoints: [
+      'Free cancellation up to 24 hours before',
+      'Confirmation sent right after booking',
+      'Reminder 1 hour before your appointment',
+    ],
+
+    // ── Booking rules ────────────────────────────────────────────────────────
+    cancellationHours: 24,              // hours before appt = free cancel
+    workingDays:       [1, 2, 3, 4, 5], // 0=Sun … 6=Sat  (Mon–Fri)
+    blockedDates:      [],              // e.g. ['2025-12-25', '2026-01-01']
+
+    // ── Locale ───────────────────────────────────────────────────────────────
+    locale: 'en-PH',
+
+    // ── Theme (maps to CSS variables) ────────────────────────────────────────
+    theme: {
+      accent:      '#2C5F4E',
+      accentHover: '#234D3F',
+      accentLight: '#EAF3EF',
+      bg:          '#F7F5F0',
+    },
+
+    // ── Backend ──────────────────────────────────────────────────────────────
+    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbzEyjvQcNOwTBmlVnXiptGAL_Pmp0wdKcY27p0PcjfzEmKvitOwdtXhzfjIKL1uDrBr1A/exec',
+    cancelPageUrl: 'cancel-appointment.html',
+
+    // ── Services ─────────────────────────────────────────────────────────────
+    services: [
+      { id: 'consult', icon: '🩺', name: 'General Consultation',  duration: '30 min', price: '₱500'   },
+      { id: 'dental',  icon: '🦷', name: 'Dental Check-up',       duration: '45 min', price: '₱800'   },
+      { id: 'physio',  icon: '💪', name: 'Physical Therapy',      duration: '60 min', price: '₱1,200' },
+      { id: 'mental',  icon: '🧠', name: 'Mental Health Session', duration: '50 min', price: '₱1,500' },
+    ],
+
+    // ── Time slots ───────────────────────────────────────────────────────────
+    slots: {
+      AM: ['8:00 AM','8:30 AM','9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM'],
+      PM: ['1:00 PM','1:30 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'],
+    },
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  function getTakenSlots(dateStr) {
+    const hash = dateStr.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+    const all = Object.values(CONFIG.slots).flat();
+    return all.filter((_, i) => (hash + i * 7) % 5 === 0);
+  }
+
+  // ─── State ───
+  let state = { service: null, date: null, time: null };
+  let calYear, calMonth;
+
+  // ─── Apply CONFIG to DOM & CSS ───
+  function applyConfig() {
+    const r = document.documentElement.style;
+    r.setProperty('--accent',       CONFIG.theme.accent);
+    r.setProperty('--accent-hover', CONFIG.theme.accentHover);
+    r.setProperty('--accent-light', CONFIG.theme.accentLight);
+    r.setProperty('--bg',           CONFIG.theme.bg);
+
+    document.getElementById('page-title').textContent   = `${CONFIG.businessName} — Appointment Booking`;
+    document.getElementById('logo').textContent         = CONFIG.businessName;
+    document.getElementById('hero-eyebrow').textContent = CONFIG.heroEyebrow;
+    document.getElementById('hero-title').textContent   = CONFIG.heroTitle;
+    document.getElementById('hero-subtitle').textContent = CONFIG.heroSubtext;
+
+    const list = document.getElementById('info-list');
+    list.innerHTML = CONFIG.infoPoints.map(pt =>
+      `<li style="font-size:0.8rem;color:var(--accent);display:flex;gap:0.5rem;"><span>✓</span><span>${pt}</span></li>`
+    ).join('');
+  }
+
+  // ─── Init ───
+  function init() {
+    applyConfig();
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+    renderServices();
+    renderCalendar();
+    document.getElementById('prev-month').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
+    document.getElementById('next-month').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+    document.getElementById('submit-btn').addEventListener('click', submitBooking);
+    document.getElementById('close-modal').addEventListener('click', () => {
+      document.getElementById('confirm-overlay').classList.remove('show');
+      resetAll();
+    });
+    document.getElementById('copy-cancel-link').addEventListener('click', function() {
+      const link = document.getElementById('modal-cancel-link').href;
+      navigator.clipboard.writeText(link).then(() => {
+        this.textContent = '✓ Copied!';
+        this.classList.add('copied');
+        setTimeout(() => { this.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy link'; this.classList.remove('copied'); }, 2000);
+      });
+    });
+  }
+
+  // ─── Services ───
+  function renderServices() {
+    const grid = document.getElementById('service-grid');
+    grid.innerHTML = CONFIG.services.map(s => `
+      <div class="service-option ${state.service?.id === s.id ? 'selected' : ''}" data-id="${s.id}">
+        <div class="service-icon">${s.icon}</div>
+        <div class="service-info">
+          <div class="service-name">${s.name}</div>
+          <div class="service-meta">${s.duration} &middot; ${s.price}</div>
+        </div>
+      </div>
+    `).join('');
+    grid.querySelectorAll('.service-option').forEach(el => {
+      el.addEventListener('click', () => {
+        state.service = CONFIG.services.find(s => s.id === el.dataset.id);
+        renderServices(); updateSummary(); checkReady();
+      });
+    });
+  }
+
+  // ─── Calendar ───
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DOWS   = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+  function renderCalendar() {
+    document.getElementById('cal-month-label').textContent = `${MONTHS[calMonth]} ${calYear}`;
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = DOWS.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+    const today = new Date(); today.setHours(0,0,0,0);
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) grid.insertAdjacentHTML('beforeend', `<div class="cal-day empty"></div>`);
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dt = new Date(calYear, calMonth, d); dt.setHours(0,0,0,0);
+      const isPast      = dt < today;
+      const isWeekend   = !CONFIG.workingDays.includes(dt.getDay());
+      const isToday     = dt.getTime() === today.getTime();
+      const dateStr     = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const isSelected  = state.date === dateStr;
+      const isBlocked   = CONFIG.blockedDates.includes(dateStr);
+      const disabled    = isPast || isWeekend || isBlocked;
+
+      let cls = 'cal-day';
+      if (disabled)   cls += ' disabled';
+      if (isToday)    cls += ' today';
+      if (isSelected) cls += ' selected';
+
+      grid.insertAdjacentHTML('beforeend', `<div class="${cls}" data-date="${dateStr}" ${disabled ? '' : 'tabindex="0"'}>${d}</div>`);
+    }
+
+    grid.querySelectorAll('.cal-day:not(.disabled):not(.empty)').forEach(el => {
+      el.addEventListener('click', () => {
+        state.date = el.dataset.date; state.time = null;
+        renderCalendar(); renderSlots(); updateSummary(); checkReady();
+      });
+    });
+  }
+
+  // ─── Slots ───
+  function renderSlots() {
+    const section   = document.getElementById('time-section');
+    const container = document.getElementById('slot-container');
+    if (!state.date) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+
+    const taken = getTakenSlots(state.date);
+    let html = '';
+    for (const [period, times] of Object.entries(CONFIG.slots)) {
+      html += `<div class="slot-label">${period === 'AM' ? 'Morning' : 'Afternoon'}</div><div class="slot-grid">`;
+      for (const t of times) {
+        const isTaken = taken.includes(t);
+        const isSelected = state.time === t;
+        let cls = 'slot';
+        if (isTaken) cls += ' taken';
+        if (isSelected) cls += ' selected';
+        html += `<div class="${cls}" data-time="${t}">${t}</div>`;
+      }
+      html += `</div>`;
+    }
+    container.innerHTML = html;
+
+    container.querySelectorAll('.slot:not(.taken)').forEach(el => {
+      el.addEventListener('click', () => {
+        state.time = el.dataset.time;
+        renderSlots(); updateSummary(); checkReady();
+      });
+    });
+  }
+
+  // ─── Summary ───
+  function updateSummary() {
+    const body = document.getElementById('summary-body');
+    const hasAny = state.service || state.date || state.time;
+    if (!hasAny) { body.innerHTML = `<div class="summary-empty">Fill in the details to the left to review your booking.</div>`; return; }
+
+    const dateLabel = state.date
+      ? new Date(state.date + 'T00:00:00').toLocaleDateString(CONFIG.locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+      : '—';
+
+    body.innerHTML = `
+      <div class="summary-item"><div class="summary-label">Service</div><div class="summary-value">${state.service ? state.service.name : '—'}</div></div>
+      <div class="summary-item"><div class="summary-label">Duration</div><div class="summary-value">${state.service ? state.service.duration : '—'}</div></div>
+      <div class="summary-item"><div class="summary-label">Date</div><div class="summary-value">${dateLabel}</div></div>
+      <div class="summary-item"><div class="summary-label">Time</div><div class="summary-value">${state.time || '—'}</div></div>
+      <div class="summary-item"><div class="summary-label">Fee</div><div class="summary-value" style="color: var(--accent); font-weight: 600;">${state.service ? state.service.price : '—'}</div></div>
+    `;
+  }
+
+  // ─── Validation ───
+  function checkReady() {
+    const fname = document.getElementById('fname').value.trim();
+    const lname  = document.getElementById('lname').value.trim();
+    const email  = document.getElementById('email').value.trim();
+    const ready  = state.service && state.date && state.time && fname && lname && email;
+    document.getElementById('submit-btn').disabled = !ready;
+  }
+
+  ['fname','lname','email','phone','notes'].forEach(id => {
+    document.getElementById(id).addEventListener('input', checkReady);
+  });
+
+  // ─── Submit ───
+  async function submitBooking() {
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Confirming...';
+
+    const ref = 'BK-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    const payload = {
+      ref,
+      firstName : document.getElementById('fname').value.trim(),
+      lastName  : document.getElementById('lname').value.trim(),
+      email     : document.getElementById('email').value.trim(),
+      phone     : document.getElementById('phone').value.trim(),
+      service   : state.service.name,
+      date      : state.date,
+      time      : state.time,
+      notes     : document.getElementById('notes').value.trim(),
+    };
+
+    try {
+      await fetch(CONFIG.appsScriptUrl, {
+        method : 'POST',
+        body   : JSON.stringify(payload),
+      });
+
+      // Build cancel link: cancel page + ref as query param
+      const cancelURL = `${CONFIG.cancelPageUrl}?ref=${ref}`;
+
+      document.getElementById('modal-ref').textContent = ref;
+      document.getElementById('modal-cancel-link').textContent = cancelURL;
+      document.getElementById('modal-cancel-link').href = cancelURL;
+      document.getElementById('confirm-overlay').classList.add('show');
+
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Confirm Appointment';
+    }
+  }
+
+  // ─── Reset ───
+  function resetAll() {
+    state = { service: null, date: null, time: null };
+    ['fname','lname','email','phone','notes'].forEach(id => document.getElementById(id).value = '');
+    renderServices();
+    renderCalendar();
+    document.getElementById('time-section').style.display = 'none';
+    updateSummary();
+    checkReady();
+  }
+
+  init();
+</script>
+</body>
+</html>

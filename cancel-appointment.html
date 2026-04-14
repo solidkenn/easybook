@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BookIt — Cancel or Rebook Appointment</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface2: #F0EDE7;
+      --border: #E2DDD6;
+      --text: #1A1714;
+      --muted: #7A7269;
+      --accent: #2C5F4E;
+      --accent-light: #EAF3EF;
+      --accent-hover: #234D3F;
+      --danger: #A93226;
+      --danger-light: #FDECEA;
+      --danger-border: #F5C6C2;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--text); }
+
+    .header-tag {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* ─── Nav menu ─── */
+    .header-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s, color 0.15s;
+      letter-spacing: 0.01em;
+    }
+
+    .nav-link:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .nav-link svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-link.nav-book {
+      color: var(--accent);
+      border: 1.5px solid transparent;
+    }
+
+    .nav-link.nav-book:hover {
+      background: var(--accent-light);
+      border-color: #C5DDD7;
+      color: var(--accent);
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      background: var(--accent);
+      color: white;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.2;
+    }
+
+    /* ─── Main wrapper ─── */
+    .main {
+      max-width: 520px;
+      margin: 2.5rem auto 4rem;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ─── Card ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .card-header-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-header-icon svg { width: 15px; height: 15px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .card-title { font-size: 0.875rem; font-weight: 600; }
+    .card-body  { padding: 1.5rem; }
+
+    /* ─── Lookup form ─── */
+    .lookup-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-end;
+    }
+
+    .lookup-row .form-group { flex: 1; margin-bottom: 0; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    input {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; transform: none; }
+
+    .btn-danger { background: var(--danger); color: white; width: 100%; padding: 0.8rem; font-size: 0.9rem; margin-top: 0.5rem; }
+    .btn-danger:hover { background: #922B21; }
+    .btn-danger:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+    .btn-rebook { background: var(--accent-light); color: var(--accent); width: 100%; padding: 0.8rem; font-size: 0.9rem; border: 1.5px solid var(--accent); }
+    .btn-rebook:hover { background: #d4eae3; }
+
+    /* ─── Status messages ─── */
+    .msg {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.825rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .msg.show { display: block; }
+    .msg-error   { background: var(--danger-light); border: 1px solid var(--danger-border); color: var(--danger); }
+    .msg-loading { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+
+    /* ─── Booking detail card ─── */
+    .detail-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .detail-item:last-child { border-bottom: none; }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 0.75rem;
+      min-width: 80px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .detail-value { font-weight: 500; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-active     { background: var(--accent-light); color: var(--accent); }
+    .badge-cancelled  { background: var(--danger-light); color: var(--danger); }
+
+    /* ─── Warning box before cancel ─── */
+    .warning-box {
+      background: var(--danger-light);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 1rem;
+      font-size: 0.825rem;
+      color: var(--danger);
+      line-height: 1.5;
+      margin-top: 0.25rem;
+    }
+
+    /* ─── Success state ─── */
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+
+    .success-icon.green { background: var(--accent-light); }
+    .success-icon.red   { background: var(--danger-light); }
+    .success-icon svg   { width: 26px; height: 26px; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .success-icon.green svg { stroke: var(--accent); }
+    .success-icon.red svg   { stroke: var(--danger); }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      display: none;
+    }
+
+    .result-card.show { display: block; }
+
+    .result-card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-card p {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .back-link {
+      display: inline-block;
+      font-size: 0.825rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent);
+    }
+
+    .back-link:hover { opacity: 0.75; }
+
+    /* ─── Hidden utility ─── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="appointment-booking.html">Book<span>It</span></a>
+  <nav class="header-nav">
+    <a class="nav-link nav-book" href="appointment-booking.html">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+      Book an Appointment
+    </a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div class="hero-eyebrow">Self-Service</div>
+  <h1>Cancel or Rebook</h1>
+</div>
+
+<div class="main">
+
+  <!-- Lookup card -->
+  <div class="card" id="lookup-card">
+    <div class="card-header">
+      <div class="card-header-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <div class="card-title">Find your booking</div>
+    </div>
+    <div class="card-body">
+      <div class="lookup-row">
+        <div class="form-group">
+          <label for="ref-input">Booking reference</label>
+          <input type="text" id="ref-input" placeholder="e.g. BK-X7K2P1" style="text-transform: uppercase; letter-spacing: 0.05em;"/>
+        </div>
+        <button class="btn btn-primary" id="lookup-btn">Look up</button>
+      </div>
+      <div class="msg msg-error"  id="msg-error">No booking found for that reference. Please check and try again.</div>
+      <div class="msg msg-loading" id="msg-loading">Looking up your booking...</div>
+    </div>
+  </div>
+
+  <!-- Booking details card (shown after lookup) -->
+  <div class="card hidden" id="details-card">
+    <div class="card-header">
+      <div class="card-header-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="card-title">Your appointment</div>
+    </div>
+    <div class="card-body">
+      <div id="booking-details"></div>
+
+      <!-- Actions (shown only if status is Active) -->
+      <div id="booking-actions" class="hidden" style="margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem;">
+        <a class="btn btn-rebook" id="rebook-link" href="appointment-booking.html">
+          📅 &nbsp;Rebook a new appointment
+        </a>
+        <div class="warning-box">
+          Cancelling is permanent. Your time slot will be released and made available to others.
+        </div>
+        <button class="btn btn-danger" id="cancel-btn">Cancel this appointment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result: Cancelled -->
+  <div class="result-card" id="cancelled-card">
+    <div class="success-icon red">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <h2>Appointment cancelled</h2>
+    <p>Your appointment has been successfully cancelled. Your slot has been released.</p>
+    <a class="back-link" href="appointment-booking.html">Book a new appointment →</a>
+  </div>
+
+</div>
+
+<script>
+  // ─── Config ───
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzEyjvQcNOwTBmlVnXiptGAL_Pmp0wdKcY27p0PcjfzEmKvitOwdtXhzfjIKL1uDrBr1A/exec';
+
+  // ─── On load: auto-fill ref from URL param ───
+  window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      document.getElementById('ref-input').value = ref.toUpperCase();
+      lookupBooking(ref.toUpperCase());
+    }
+  });
+
+  // ─── Lookup ───
+  document.getElementById('lookup-btn').addEventListener('click', () => {
+    const ref = document.getElementById('ref-input').value.trim().toUpperCase();
+    if (!ref) return;
+    lookupBooking(ref);
+  });
+
+  document.getElementById('ref-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('lookup-btn').click();
+  });
+
+  async function lookupBooking(ref) {
+    showMsg('loading');
+    hideMsg('error');
+    document.getElementById('details-card').classList.add('hidden');
+    document.getElementById('cancelled-card').classList.remove('show');
+
+    try {
+      // Call Apps Script doGet with action=lookup&ref=...
+      const url = `${APPS_SCRIPT_URL}?action=lookup&ref=${encodeURIComponent(ref)}`;
+      const res  = await fetch(url);
+      const data = await res.json();
+
+      hideMsg('loading');
+
+      if (!data.found) {
+        showMsg('error');
+        return;
+      }
+
+      renderBookingDetails(data);
+      document.getElementById('details-card').classList.remove('hidden');
+
+    } catch (err) {
+      hideMsg('loading');
+      showMsg('error');
+    }
+  }
+
+  function renderBookingDetails(data) {
+    const isCancelled = (data.status || '').toLowerCase() === 'cancelled';
+
+    // Handle date whether it comes back as "YYYY-MM-DD" or a full ISO string from Google Sheets
+    let dateLabel = '—';
+    if (data.date) {
+      const d = String(data.date).includes('T') ? new Date(data.date) : new Date(data.date + 'T00:00:00');
+      dateLabel = isNaN(d) ? data.date : d.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    // Handle time whether it comes back as "9:00 AM" or a Google Sheets ISO serial like "1899-12-30T03:30:00.000Z"
+    const timeLabel = formatTimeValue(data.time);
+
+    document.getElementById('booking-details').innerHTML = `
+      <div class="detail-item">
+        <div class="detail-label">Reference</div>
+        <div class="detail-value" style="font-family: monospace; letter-spacing: 0.08em; color: var(--accent);">${data.ref}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Name</div>
+        <div class="detail-value">${data.firstName} ${data.lastName}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Service</div>
+        <div class="detail-value">${data.service}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Date</div>
+        <div class="detail-value">${dateLabel}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Time</div>
+        <div class="detail-value">${timeLabel}</div>
+      </div>
+      <div class="detail-item">
+        <div class="detail-label">Status</div>
+        <div class="detail-value">
+          <span class="status-badge ${isCancelled ? 'badge-cancelled' : 'badge-active'}">
+            ${isCancelled ? 'Cancelled' : 'Active'}
+          </span>
+        </div>
+      </div>
+    `;
+
+    // Show action buttons only if still active
+    const actions = document.getElementById('booking-actions');
+    if (!isCancelled) {
+      actions.classList.remove('hidden');
+      actions.style.display = 'flex';
+
+      // Check if cancellation window has passed (24hrs before appointment)
+      const dateBase = String(data.date).includes('T') ? data.date.split('T')[0] : data.date;
+      const apptDate = new Date(dateBase + 'T' + convertTimeTo24(data.time));
+      const cutoff   = new Date(apptDate.getTime() - 24 * 60 * 60 * 1000);
+      const now      = new Date();
+
+      if (now > cutoff) {
+        document.getElementById('cancel-btn').disabled = true;
+        document.querySelector('.warning-box').innerHTML =
+          'Cancellations are only allowed up to 24 hours before the appointment. Please contact us directly.';
+        document.querySelector('.warning-box').style.background = 'var(--surface2)';
+        document.querySelector('.warning-box').style.borderColor = 'var(--border)';
+        document.querySelector('.warning-box').style.color = 'var(--muted)';
+      }
+
+      // Store ref for cancel action
+      document.getElementById('cancel-btn').dataset.ref = data.ref;
+    } else {
+      actions.classList.add('hidden');
+    }
+  }
+
+  // ─── Cancel ───
+  document.getElementById('cancel-btn').addEventListener('click', async function() {
+    if (!confirm('Are you sure you want to cancel this appointment? This cannot be undone.')) return;
+
+    this.disabled = true;
+    this.textContent = 'Cancelling...';
+
+    try {
+      const res  = await fetch(APPS_SCRIPT_URL, {
+        method : 'POST',
+        body   : JSON.stringify({ action: 'cancel', ref: this.dataset.ref }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('details-card').classList.add('hidden');
+        document.getElementById('cancelled-card').classList.add('show');
+      } else {
+        alert('Could not cancel. Please try again or contact us.');
+        this.disabled = false;
+        this.textContent = 'Cancel this appointment';
+      }
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+      this.disabled = false;
+      this.textContent = 'Cancel this appointment';
+    }
+  });
+
+  // ─── Helpers ───
+  function showMsg(type) { document.getElementById('msg-' + type).classList.add('show'); }
+  function hideMsg(type) { document.getElementById('msg-' + type).classList.remove('show'); }
+
+  // Formats a time value that may be a plain string ("9:00 AM") or a Google Sheets
+  // ISO serial ("1899-12-30T03:30:00.000Z") into a readable 12-hour time string.
+  function formatTimeValue(timeStr) {
+    if (!timeStr) return '—';
+    if (String(timeStr).includes('T')) {
+      const d = new Date(timeStr);
+      if (!isNaN(d)) {
+        return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      }
+    }
+    return timeStr;
+  }
+
+  function convertTimeTo24(timeStr) {
+    if (!timeStr) return '00:00:00';
+    // If Google Sheets returned an ISO serial for the time column
+    if (String(timeStr).includes('T')) {
+      const d = new Date(timeStr);
+      if (!isNaN(d)) {
+        return `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}:00`;
+      }
+    }
+    // Converts "9:00 AM" → "09:00:00" for Date parsing
+    const [time, meridiem] = timeStr.split(' ');
+    let [hours, minutes] = time.split(':').map(Number);
+    if (meridiem === 'PM' && hours !== 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+    return `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:00`;
+  }
+</script>
+</body>
+</html>
